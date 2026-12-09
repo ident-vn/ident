@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{IP}} — ident.vn</title>
+<meta name="description" content="Find your public IPv4 and IPv6 address. Use it from the browser or the terminal: curl {{DOMAIN}}">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23141414'/%3E%3Crect x='6' y='17' width='20' height='8' rx='3' fill='%23FFE200'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='14' font-weight='700' text-anchor='middle' fill='%23FFFFFF'%3Eip%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;700&amp;family=Space+Grotesk:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#FCFCFA;color:#141414;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:#141414}a:hover{color:#5A5A55}
+.mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.display{font-family:"Space Grotesk",Inter,system-ui,sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:0 32px}
+.hl{padding:0 .22em;margin:0 -.08em;border-radius:.35em .7em .4em .6em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.hl-y{background-image:linear-gradient(102deg,rgba(255,226,0,0) .9%,rgba(255,226,0,.95) 2.4%,rgba(255,226,0,.55) 6%,rgba(255,226,0,.4) 92%,rgba(255,226,0,.8) 96%,rgba(255,226,0,0) 98.5%),linear-gradient(183deg,rgba(255,226,0,0) 0%,rgba(255,226,0,.35) 8%,rgba(255,226,0,0) 16%)}
+.hl-g{background-image:linear-gradient(102deg,rgba(64,230,120,0) .9%,rgba(64,230,120,.85) 2.4%,rgba(64,230,120,.5) 6%,rgba(64,230,120,.38) 92%,rgba(64,230,120,.75) 96%,rgba(64,230,120,0) 98.5%)}
+.hl-p{background-image:linear-gradient(102deg,rgba(255,110,180,0) .9%,rgba(255,110,180,.8) 2.4%,rgba(255,110,180,.45) 6%,rgba(255,110,180,.34) 92%,rgba(255,110,180,.7) 96%,rgba(255,110,180,0) 98.5%)}
+.hl-b{background-image:linear-gradient(102deg,rgba(80,190,255,0) .9%,rgba(80,190,255,.85) 2.4%,rgba(80,190,255,.5) 6%,rgba(80,190,255,.4) 92%,rgba(80,190,255,.75) 96%,rgba(80,190,255,0) 98.5%)}
+button:focus-visible,a:focus-visible{outline:3px solid #141414;outline-offset:3px}
+.site-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding:28px 0}
+.logo{font-weight:700;font-size:24px;text-decoration:none;letter-spacing:-.02em}
+.nav{display:flex;flex-wrap:wrap;gap:8px;font-size:15px}
+.nav a{text-decoration:none;padding:10px 14px;border-radius:8px;border:1px solid #E4E3DC;min-height:44px;display:inline-flex;align-items:center}
+.nav a.gh{gap:8px;background:#141414;color:#FFFFFF;border-color:#141414}
+.nav a.gh:hover{background:#2E2E2A}
+.ipbtn{all:unset;cursor:copy;word-break:break-all;border-radius:8px;transition:transform .12s}
+.ipbtn:hover{transform:translateY(-1px)}.ipbtn:active{transform:translateY(1px)}
+.ipbtn:focus-visible{outline:3px solid #141414;outline-offset:3px}
+.hero{padding:56px 0 48px;display:flex;flex-direction:column;gap:20px}
+.hero-label{margin:0;font-size:18px;color:#4A4A45}
+.hero h1{margin:0;font-weight:700;font-size:clamp(28px,5.2vw,60px);line-height:1.25;letter-spacing:-.02em}
+.hint{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:15px;color:#4A4A45;min-height:24px}
+.copied{color:#0F7A3A;font-weight:600}
+.lead{margin:0;font-size:18px;line-height:1.6;color:#2E2E2A;max-width:760px}
+.chip{display:inline-flex;align-self:flex-start;align-items:center;gap:10px;padding:8px 14px;border:1px solid #E4E3DC;border-radius:999px;background:#FFFFFF;font-size:15px}
+.chip-label{color:#55554F}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:10px;border:1px solid #D6D5CE;text-decoration:none;font-weight:600;font-size:16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;padding-bottom:64px}
+.card{border:1px solid #E4E3DC;border-radius:16px;padding:28px;background:#FFFFFF;display:flex;flex-direction:column;gap:12px}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.card h2{margin:0;font-size:22px}
+.card-host{font-size:14px;color:#55554F}
+.card-value{font-weight:700;font-size:26px;line-height:1.35;align-self:flex-start}
+.card-value.v6{font-size:22px}
+.card-na{margin:0;font-weight:700;font-size:24px;color:#6B6B64}
+.card-text{margin:0;font-size:15px;line-height:1.5;color:#4A4A45}
+.pending{color:#8A8A82}
+.section{padding-bottom:64px;display:flex;flex-direction:column;gap:24px}
+.section-head{display:flex;flex-direction:column;gap:8px}
+.section h2.title{margin:0;font-size:32px;letter-spacing:-.01em}
+.section-sub{margin:0;font-size:17px;line-height:1.6;color:#2E2E2A;max-width:760px}
+.terminal{background:#141414;color:#EDEDE8;border-radius:16px;padding:28px;font-size:16px;line-height:1.7;overflow-x:auto;white-space:nowrap}
+.terminal .prompt{color:#8A8A82}
+.terminal .cmd{color:#141414}
+.terminal .out{color:#FFFFFF;margin-bottom:14px}
+.terminal .out:last-child{margin-bottom:0}
+.terminal .err{color:#FF9B9B}
+.table-box{overflow-x:auto;border:1px solid #E4E3DC;border-radius:16px;background:#FFFFFF}
+table{width:100%;min-width:560px;border-collapse:collapse;font-size:15px}
+th{padding:14px 20px;font-weight:600;border-bottom:1px solid #E4E3DC;text-align:left;color:#55554F}
+td{padding:14px 20px;border-bottom:1px solid #EFEEE8}
+tr:last-child td{border-bottom:none}
+.facts{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));border:1px solid #E4E3DC;border-radius:16px;background:#FFFFFF;overflow:hidden}
+.fact{padding:20px;border-bottom:1px solid #EFEEE8}
+.fact.wide{grid-column:1/-1}
+.fact dt{font-size:14px;color:#55554F;margin-bottom:6px}
+.fact dd{margin:0;font-weight:600;font-size:17px;word-break:break-word}
+.fact dd.ua{font-weight:500;font-size:14px;line-height:1.5;word-break:break-all}
+.site-footer{margin-top:80px;border-top:1px solid #E4E3DC;background:#F5F4EF}
+.footer-inner{padding:48px 32px 40px;display:flex;flex-direction:column;gap:32px}
+.footer-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:32px}
+.footer-col{display:flex;flex-direction:column;gap:10px;font-size:15px}
+.footer-col h3{margin:0 0 4px;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#55554F}
+.footer-col a{text-decoration:none}
+.footer-gh{display:inline-flex;align-self:flex-start;align-items:center;gap:8px;min-height:44px;font-weight:600}
+.quick{align-self:flex-start;font-size:15px;padding:8px 12px;border-radius:8px;background:#141414;color:#FFFFFF}
+.footer-bottom{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding-top:24px;border-top:1px solid #E4E3DC;font-size:14px;color:#55554F}
+.footer-bottom a{color:#55554F}
+.bait{position:absolute;left:-9999px;top:-9999px;width:1px;height:1px}
+@media (max-width:560px){.wrap,.footer-inner{padding-left:20px;padding-right:20px}.hero{padding-top:32px}.card{padding:22px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.ipbtn{transition:none}}
+</style>
+</head>
+<body data-domain="{{DOMAIN}}" data-ip="{{IP}}" data-version="{{IP_VERSION}}">
+<div class="wrap">
+
+<header class="site-header">
+<a href="/" class="logo display">ident<span class="hl hl-y">.vn</span></a>
+<nav class="nav" aria-label="Main">
+<a href="https://4.{{DOMAIN}}/" class="mono">4.{{DOMAIN}}</a>
+<a href="https://6.{{DOMAIN}}/" class="mono">6.{{DOMAIN}}</a>
+<a href="#terminal">curl usage</a>
+<a href="#browser">Browser data</a>
+<a href="https://github.com/ident-vn/ident" class="gh"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65S8.93 17.38 9 18v4"></path><path d="M9 18c-4.51 2-5-2-7-2"></path></svg>GitHub</a>
+</nav>
+</header>
+
+<main>
+<section class="hero" id="top">
+<p class="hero-label">Your public IP address is</p>
+<h1 class="mono"><button type="button" class="ipbtn" id="primary-ip" data-copy="primary" title="Click to copy" aria-describedby="primary-hint"><span class="hl hl-y">{{IP}}</span></button></h1>
+<div class="hint" aria-live="polite">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path id="primary-icon" d="M9 9h12v12H9zM5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"></path></svg>
+<span id="primary-hint">Click the IP to copy it</span>
+</div>
+<p class="lead">You are connected to {{DOMAIN}} over <span class="hl" id="primary-label" style="font-weight:600">IPv{{IP_VERSION}}</span>. <span id="primary-note"></span></p>
+<div class="chip" aria-live="polite"><span class="chip-label">Network</span><span style="font-weight:600"><span class="hl" id="network-label">Detecting…</span></span></div>
+<div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:4px">
+<a href="/json" class="btn">View as JSON</a>
+</div>
+</section>
+
+<section class="cards" aria-label="IPv4 and IPv6">
+<div class="card" id="card-v4">
+<div class="card-head">
+<h2 class="display"><span class="hl hl-g">IPv4</span></h2>
+<span class="card-host mono">4.{{DOMAIN}}</span>
+</div>
+<button type="button" class="ipbtn card-value mono" data-copy="v4" title="Click to copy" hidden></button>
+<p class="card-na mono pending" data-state="loading">Checking…</p>
+<p class="card-text" data-role="hint" aria-live="polite">Asking 4.{{DOMAIN}}…</p>
+</div>
+<div class="card" id="card-v6">
+<div class="card-head">
+<h2 class="display"><span class="hl hl-p">IPv6</span></h2>
+<span class="card-host mono">6.{{DOMAIN}}</span>
+</div>
+<button type="button" class="ipbtn card-value v6 mono" data-copy="v6" title="Click to copy" hidden></button>
+<p class="card-na mono pending" data-state="loading">Checking…</p>
+<p class="card-text" data-role="hint" aria-live="polite">Asking 6.{{DOMAIN}}…</p>
+</div>
+</section>
+
+<section class="section" id="terminal">
+<div class="section-head">
+<h2 class="title display">From the terminal</h2>
+<p class="section-sub">curl, wget and httpie get back <span class="hl hl-y" style="font-weight:600">a single line of plain text with your IP</span> — no HTML, ready for scripts.</p>
+</div>
+<div class="terminal mono" role="region" aria-label="Example terminal session">
+<div><span class="prompt">$</span> <span class="hl hl-b cmd">curl {{DOMAIN}}</span></div>
+<div class="out">{{IP}}</div>
+<div><span class="prompt">$</span> <span class="hl hl-g cmd">curl 4.{{DOMAIN}}</span></div>
+<div class="out" id="term-v4">…</div>
+<div><span class="prompt">$</span> <span class="hl hl-p cmd">curl 6.{{DOMAIN}}</span></div>
+<div class="out" id="term-v6">…</div>
+<div><span class="prompt">$</span> curl {{DOMAIN}}/json</div>
+<div class="out">{"ip":"{{IP}}","version":{{IP_VERSION}}}</div>
+</div>
+<div class="table-box">
+<table>
+<thead><tr><th scope="col">Endpoint</th><th scope="col">Returns</th><th scope="col">Notes</th></tr></thead>
+<tbody>
+<tr><td class="mono">{{DOMAIN}}</td><td>Preferred IP</td><td><span class="hl hl-p">IPv6</span> if available, otherwise IPv4</td></tr>
+<tr><td class="mono">4.{{DOMAIN}}</td><td><span class="hl hl-g">IPv4 only</span></td><td>A record only</td></tr>
+<tr><td class="mono">6.{{DOMAIN}}</td><td><span class="hl hl-p">IPv6 only</span></td><td>AAAA record only</td></tr>
+<tr><td class="mono">/json</td><td>JSON</td><td>Works on all three hostnames</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section class="section">
+<div class="section-head">
+<h2 class="title display">Connection details</h2>
+<p class="section-sub">What the server sees in your request.</p>
+</div>
+<dl class="facts">
+<div class="fact"><dt>IP version</dt><dd><span class="hl" id="fact-version">IPv{{IP_VERSION}}</span></dd></div>
+<div class="fact"><dt>Protocol</dt><dd>{{PROTOCOL}}</dd></div>
+<div class="fact"><dt>Accept-Language</dt><dd>{{ACCEPT_LANGUAGE}}</dd></div>
+<div class="fact wide"><dt>User-Agent</dt><dd class="ua mono">{{USER_AGENT}}</dd></div>
+</dl>
+</section>
+
+<section class="section" id="browser" style="padding-bottom:0">
+<div class="section-head">
+<h2 class="title display">Browser data</h2>
+<p class="section-sub">Detected <span class="hl hl-y" style="font-weight:600">locally in your browser</span> with JavaScript.</p>
+</div>
+<dl class="facts" id="browser-data">
+<noscript><div class="fact wide"><dt>JavaScript</dt><dd>Disabled — enable it to see browser data.</dd></div></noscript>
+</dl>
+</section>
+</main>
+
+</div>
+
+<footer class="site-footer">
+<div class="wrap footer-inner">
+<div class="footer-cols">
+<div class="footer-col">
+<a href="/" class="logo display" style="font-size:22px">ident<span class="hl hl-y">.vn</span></a>
+<p style="margin:0;line-height:1.6;color:#4A4A45">Find your public IP address, from the browser or the terminal.</p>
+<a href="https://github.com/ident-vn/ident" class="footer-gh"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65S8.93 17.38 9 18v4"></path><path d="M9 18c-4.51 2-5-2-7-2"></path></svg><span class="hl hl-y">github.com/ident-vn/ident</span></a>
+</div>
+<div class="footer-col">
+<h3>Endpoints</h3>
+<a href="https://{{DOMAIN}}/" class="mono">{{DOMAIN}}</a>
+<a href="https://4.{{DOMAIN}}/" class="mono">4.{{DOMAIN}}</a>
+<a href="https://6.{{DOMAIN}}/" class="mono">6.{{DOMAIN}}</a>
+<a href="/json" class="mono">{{DOMAIN}}/json</a>
+</div>
+<div class="footer-col">
+<h3>On this page</h3>
+<a href="#top">Your IP</a>
+<a href="#terminal">curl usage</a>
+<a href="#browser">Browser data</a>
+</div>
+<div class="footer-col">
+<h3>Quick start</h3>
+<code class="quick mono">curl <span class="hl hl-b" style="color:#141414">{{DOMAIN}}</span></code>
+</div>
+</div>
+<div class="footer-bottom">
+<span>© <span id="year">2026</span> {{DOMAIN}} · <a href="https://github.com/ident-vn/ident">Open source on GitHub</a></span>
+<a href="#top">Back to top</a>
+</div>
+</div>
+</footer>
+
+<div class="bait adsbox ad-banner ad-placement" id="ad-bait" aria-hidden="true">&nbsp;</div>
+
+<script>
+(function () {
+  "use strict";
+  var body = document.body;
+  var domain = body.dataset.domain;
+  var primaryIp = body.dataset.ip;
+  var primaryVersion = body.dataset.version;
+  var COPY_ICON = "M9 9h12v12H9zM5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1";
+  var CHECK_ICON = "M20 6 9 17l-5-5";
+  var FAIL = "curl: (7) Couldn’t connect to server";
+  var result = { v4: undefined, v6: undefined };
+  var timers = {};
+
+  document.getElementById("year").textContent = String(new Date().getFullYear());
+
+  var versionClass = primaryVersion === "6" ? "hl-p" : "hl-g";
+  document.getElementById("primary-label").classList.add(versionClass);
+  document.getElementById("fact-version").classList.add(versionClass);
+
+  function writeClipboard(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function (resolve, reject) {
+      var area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      document.body.removeChild(area);
+      ok ? resolve() : reject(new Error("copy failed"));
+    });
+  }
+
+  function flash(key, hintEl, idleText, iconEl) {
+    clearTimeout(timers[key]);
+    hintEl.textContent = "Copied to clipboard";
+    hintEl.classList.add("copied");
+    if (iconEl) iconEl.setAttribute("d", CHECK_ICON);
+    timers[key] = setTimeout(function () {
+      hintEl.textContent = idleText;
+      hintEl.classList.remove("copied");
+      if (iconEl) iconEl.setAttribute("d", COPY_ICON);
+    }, 1800);
+  }
+
+  document.getElementById("primary-ip").addEventListener("click", function () {
+    writeClipboard(primaryIp).then(function () {
+      flash("primary", document.getElementById("primary-hint"), "Click the IP to copy it", document.getElementById("primary-icon"));
+    }).catch(function () {});
+  });
+
+  function setupCard(key) {
+    var card = document.getElementById("card-" + key);
+    var button = card.querySelector("[data-copy]");
+    var hint = card.querySelector("[data-role=hint]");
+    var label = key === "v4" ? "IPv4" : "IPv6";
+    button.addEventListener("click", function () {
+      var ip = result[key];
+      if (!ip) return;
+      writeClipboard(ip).then(function () {
+        flash(key, hint, label + " only. Click to copy.");
+      }).catch(function () {});
+    });
+    return { card: card, button: button, hint: hint, label: label };
+  }
+
+  var cards = { v4: setupCard("v4"), v6: setupCard("v6") };
+
+  function showCard(key, ip) {
+    var c = cards[key];
+    var status = c.card.querySelector("[data-state]");
+    var host = (key === "v4" ? "4." : "6.") + domain;
+    var term = document.getElementById("term-" + key);
+    if (ip) {
+      c.button.textContent = ip;
+      c.button.setAttribute("aria-label", "Copy " + c.label + " address " + ip);
+      c.button.hidden = false;
+      status.hidden = true;
+      c.hint.textContent = c.label + " only. Click to copy.";
+      term.textContent = ip;
+      term.classList.remove("err");
+    } else {
+      c.button.hidden = true;
+      status.hidden = false;
+      status.classList.remove("pending");
+      status.textContent = "Not available";
+      c.hint.innerHTML = "";
+      c.hint.appendChild(document.createTextNode("Your network "));
+      var mark = document.createElement("span");
+      mark.className = "hl " + (key === "v4" ? "hl-g" : "hl-p");
+      mark.textContent = "has no " + c.label;
+      c.hint.appendChild(mark);
+      c.hint.appendChild(document.createTextNode(", so " + host + " cannot be reached."));
+      term.textContent = FAIL;
+      term.classList.add("err");
+    }
+  }
+
+  function updateNetwork() {
+    if (result.v4 === undefined || result.v6 === undefined) return;
+    var label = document.getElementById("network-label");
+    var note = document.getElementById("primary-note");
+    var hasV4 = !!result.v4 || primaryVersion === "4";
+    var hasV6 = !!result.v6 || primaryVersion === "6";
+    label.classList.remove("hl-y", "hl-g", "hl-p");
+    if (hasV4 && hasV6) {
+      label.textContent = "Dual stack (IPv4 + IPv6)";
+      label.classList.add("hl-y");
+      note.textContent = "Your network has both IPv4 and IPv6, so " + domain + " prefers IPv6.";
+    } else if (hasV6) {
+      label.textContent = "IPv6 only";
+      label.classList.add("hl-p");
+      note.textContent = "Your network is IPv6-only, so 4." + domain + " is unreachable.";
+    } else {
+      label.textContent = "IPv4 only";
+      label.classList.add("hl-g");
+      note.textContent = "Your network has no IPv6, so " + domain + " falls back to IPv4.";
+    }
+  }
+
+  function lookup(key) {
+    var prefix = key === "v4" ? "4." : "6.";
+    var scheme = location.protocol === "http:" ? "http:" : "https:";
+    var controller = "AbortController" in window ? new AbortController() : null;
+    var timeout = setTimeout(function () { if (controller) controller.abort(); }, 6000);
+    return fetch(scheme + "//" + prefix + domain + "/json", {
+      cache: "no-store",
+      mode: "cors",
+      credentials: "omit",
+      signal: controller ? controller.signal : undefined
+    }).then(function (res) {
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    }).then(function (data) {
+      var expected = key === "v4" ? 4 : 6;
+      return data && data.ip && Number(data.version) === expected ? String(data.ip) : null;
+    }).catch(function () {
+      return null;
+    }).then(function (ip) {
+      clearTimeout(timeout);
+      result[key] = ip;
+      showCard(key, ip);
+      updateNetwork();
+    });
+  }
+
+  lookup("v4");
+  lookup("v6");
+
+  function tzOffset() {
+    var minutes = -new Date().getTimezoneOffset();
+    var sign = minutes >= 0 ? "+" : "-";
+    var abs = Math.abs(minutes);
+    var pad = function (n) { return (n < 10 ? "0" : "") + n; };
+    return "UTC" + sign + pad(Math.floor(abs / 60)) + ":" + pad(abs % 60);
+  }
+
+  function platformName() {
+    var uad = navigator.userAgentData;
+    if (uad && uad.platform) return uad.platform;
+    return navigator.platform || "Unknown";
+  }
+
+  function webglRenderer() {
+    try {
+      var canvas = document.createElement("canvas");
+      var gl = canvas.getContext("webgl") || canvas.getContext("experimental-webgl");
+      if (!gl) return "Not supported";
+      var ext = gl.getExtension("WEBGL_debug_renderer_info");
+      var name = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+      return name || "Unknown";
+    } catch (e) {
+      return "Not supported";
+    }
+  }
+
+  function connectionType() {
+    var c = navigator.connection;
+    if (!c) return "Not available";
+    var parts = [];
+    if (c.effectiveType) parts.push(c.effectiveType);
+    if (typeof c.downlink === "number") parts.push("~" + c.downlink + " Mbps");
+    return parts.length ? parts.join(" · ") : "Not available";
+  }
+
+  function dnt() {
+    var v = navigator.doNotTrack || window.doNotTrack;
+    if (v === "1" || v === "yes") return "On";
+    if (v === "0" || v === "no") return "Off";
+    return "Not set";
+  }
+
+  var tz = "Unknown";
+  try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "Unknown"; } catch (e) {}
+
+  var rows = [
+    ["Timezone", tz + " (" + tzOffset() + ")", true, "tz"],
+    ["Local time", "", false, "clock"],
+    ["Languages", (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language]).join(", "), false],
+    ["Platform", platformName(), false],
+    ["Screen resolution", screen.width + " × " + screen.height, true],
+    ["Viewport", "", false, "viewport"],
+    ["Pixel ratio", String(Math.round((window.devicePixelRatio || 1) * 100) / 100), false],
+    ["Color depth", screen.colorDepth + "-bit", false],
+    ["CPU cores", navigator.hardwareConcurrency ? String(navigator.hardwareConcurrency) : "Not available", false],
+    ["Device memory", navigator.deviceMemory ? navigator.deviceMemory + " GB" : "Not available", false],
+    ["Touch support", navigator.maxTouchPoints > 0 ? "Yes (" + navigator.maxTouchPoints + " points)" : "No", false],
+    ["Cookies enabled", navigator.cookieEnabled ? "Yes" : "No", false],
+    ["Do Not Track", dnt(), false],
+    ["WebGL renderer", webglRenderer(), false],
+    ["Connection type", connectionType(), false],
+    ["Ad blocker", "Checking…", false, "adblock"]
+  ];
+
+  var list = document.getElementById("browser-data");
+  var cells = {};
+  rows.forEach(function (row) {
+    var wrap = document.createElement("div");
+    wrap.className = "fact";
+    var dt = document.createElement("dt");
+    dt.textContent = row[0];
+    var dd = document.createElement("dd");
+    var value = document.createElement("span");
+    if (row[2]) value.className = "hl hl-y";
+    value.textContent = row[1];
+    dd.appendChild(value);
+    wrap.appendChild(dt);
+    wrap.appendChild(dd);
+    list.appendChild(wrap);
+    if (row[3]) cells[row[3]] = value;
+  });
+
+  function tick() {
+    cells.clock.textContent = new Date().toLocaleString(undefined, {
+      hour: "2-digit", minute: "2-digit", second: "2-digit",
+      day: "numeric", month: "short", year: "numeric"
+    });
+  }
+  function viewport() {
+    cells.viewport.textContent = window.innerWidth + " × " + window.innerHeight;
+  }
+  tick();
+  viewport();
+  setInterval(tick, 1000);
+  window.addEventListener("resize", viewport);
+
+  setTimeout(function () {
+    var bait = document.getElementById("ad-bait");
+    var style = bait ? getComputedStyle(bait) : null;
+    var blocked = !bait || !bait.offsetParent || bait.offsetHeight === 0 ||
+      (style && (style.display === "none" || style.visibility === "hidden"));
+    cells.adblock.textContent = blocked ? "Detected" : "Not detected";
+  }, 300);
+})();
+</script>
+</body>
+</html>

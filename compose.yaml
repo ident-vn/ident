@@ -1,0 +1,57 @@
+name: ident
+
+services:
+  ident:
+    image: ghcr.io/ident-vn/ident:latest
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      DOMAIN: ${DOMAIN:-ident.vn}
+      LISTEN_ADDR: 127.0.0.1:8080
+      TRUSTED_PROXIES: 127.0.0.1/32,::1/128
+      HTTPS_REDIRECT: "true"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+
+  caddy:
+    image: caddy:2.11-alpine
+    restart: unless-stopped
+    network_mode: host
+    depends_on:
+      ident:
+        condition: service_healthy
+    configs:
+      - source: caddyfile
+        target: /etc/caddy/Caddyfile
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+
+configs:
+  caddyfile:
+    content: |
+      {
+        auto_https disable_redirects
+      }
+
+      (ident) {
+        reverse_proxy 127.0.0.1:8080 {
+          header_up X-Real-IP {remote_host}
+          header_up X-Forwarded-Proto {scheme}
+          header_up X-Client-Protocol {http.request.proto}
+          header_up X-Client-TLS {http.request.tls.version}
+        }
+      }
+
+      https://${DOMAIN:-ident.vn}, https://4.${DOMAIN:-ident.vn}, https://6.${DOMAIN:-ident.vn} {
+        import ident
+      }
+
+      http://${DOMAIN:-ident.vn}, http://4.${DOMAIN:-ident.vn}, http://6.${DOMAIN:-ident.vn} {
+        import ident
+      }
+
+volumes:
+  caddy_data:
+  caddy_config:
