@@ -75,6 +75,12 @@ DOMAIN=example.com docker compose up -d
 
 or put `DOMAIN=example.com` in a `.env` file next to `compose.yaml`.
 
+The app listens on `127.0.0.1:9480` and only Caddy talks to it. If that port is taken on your host, pick another one with `IDENT_PORT`:
+
+```sh
+IDENT_PORT=9500 docker compose up -d
+```
+
 ### 4. Check
 
 ```sh

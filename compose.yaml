@@ -7,7 +7,7 @@ services:
     network_mode: host
     environment:
       DOMAIN: ${DOMAIN:-ident.vn}
-      LISTEN_ADDR: 127.0.0.1:8080
+      LISTEN_ADDR: 127.0.0.1:${IDENT_PORT:-9480}
       TRUSTED_PROXIES: 127.0.0.1/32,::1/128
       HTTPS_REDIRECT: "true"
     read_only: true
@@ -36,7 +36,7 @@ configs:
       }
 
       (ident) {
-        reverse_proxy 127.0.0.1:8080 {
+        reverse_proxy 127.0.0.1:${IDENT_PORT:-9480} {
           header_up X-Real-IP {remote_host}
           header_up X-Forwarded-Proto {scheme}
           header_up X-Client-Protocol {http.request.proto}
